@@ -1,0 +1,36 @@
+{
+  "_comment": "Amy's life stats. Edit this file to update progress; the site reads it directly. Schema v1.",
+  "updated": "2026-04-25",
+  "trainer": {
+    "name": "Amy Zhou",
+    "alias": "diandian",
+    "region": "San Francisco",
+    "type": "maker / cozy",
+    "streakDays": 0
+  },
+  "craft": {
+    "clay":  { "value": 0, "goal": 10, "label": "Polymer clay pieces", "sub": "tiny sculpted joys" },
+    "print": { "value": 0, "goal": 5,  "label": "3D printed things",   "sub": "extruded little guys" },
+    "case":  { "value": 0, "goal": 1,  "label": "Aluminum phone case", "sub": "with Alex · boss fight" }
+  },
+  "work": {
+    "users": { "value": 0, "goal": 1000, "label": "Side project users", "sub": "capybara gummies army" },
+    "ship":  { "value": 0, "goal": 12,   "label": "Vizcom projects shipped", "sub": "masking · style · routing", "counter": true }
+  },
+  "health": {
+    "weight": { "value": 160, "start": 160, "goal": 140, "label": "Weight", "sub": "soft body, strong week", "unit": "lb" },
+    "zepWeek": "2026-04-20",
+    "zepDays": [0, 0, 0, 0, 0, 0, 0],
+    "zepTotal": 0
+  },
+  "rel": {
+    "weekStart": "2026-04-20",
+    "date":   { "value": 0, "goal": 1, "label": "Date nights this week", "sub": "nalin time" },
+    "friend": { "value": 0, "goal": 1, "label": "Friend hangouts this week", "sub": "maddie etc" },
+    "events": { "value": 0, "goal": 12, "label": "Fun events attended", "sub": "all-time", "counter": true }
+  },
+  "play": {
+    "hg":  { "value": 0, "goal": 1,  "label": "Beat Pokemon HeartGold", "sub": "typhlosion squad rise up" },
+    "new": { "value": 0, "goal": 20, "label": "New things tried for fun", "sub": "all-time · cozy bravery", "counter": true }
+  }
+}

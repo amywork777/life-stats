@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>amy.exe — life stats</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#F4E7D3; --cream-2:#EDD9BD; --paper:#FAF1E1;
+    --ink:#3B2A21; --ink-soft:#6B4E3D;
+    --orange:#D4815A; --orange-deep:#B85C36;
+    --sage:#8FA37A; --sage-deep:#5F7A52;
+    --pink:#D69BA0; --pink-deep:#B8767D;
+    --gold:#D4A24C; --plum:#8B6B7E;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Fraunces", Georgia, serif; color:var(--ink);
+    background:
+      radial-gradient(circle at 12% 8%, rgba(212,129,90,0.18), transparent 40%),
+      radial-gradient(circle at 88% 92%, rgba(143,163,122,0.20), transparent 45%),
+      radial-gradient(circle at 70% 20%, rgba(214,155,160,0.15), transparent 35%),
+      var(--cream);
+    min-height:100vh; line-height:1.5; -webkit-font-smoothing:antialiased;
+    background-attachment: fixed;
+  }
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none; opacity:.35;
+    mix-blend-mode:multiply; z-index:1;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.42  0 0 0 0 0.30  0 0 0 0 0.22  0 0 0 0.06 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 20px 80px;position:relative;z-index:2}
+
+  .trainer{
+    border:3px solid var(--ink); border-radius:14px; background:var(--paper);
+    padding:18px 18px 16px; box-shadow: 6px 6px 0 var(--ink);
+    position:relative; overflow:hidden;
+  }
+  .trainer::after{
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background: repeating-linear-gradient(45deg, rgba(212,129,90,0.05) 0 14px, transparent 14px 28px);
+  }
+  .trainer-top{display:flex;gap:18px;align-items:center;flex-wrap:wrap;position:relative;z-index:2}
+  .avatar{
+    width:88px;height:88px;flex-shrink:0;
+    border:3px solid var(--ink); border-radius:12px;
+    background:
+      radial-gradient(circle at 50% 38%, #fff 0 22%, transparent 22%),
+      radial-gradient(circle at 50% 50%, var(--orange) 0 50%, var(--orange-deep) 50% 51%, var(--cream-2) 51%);
+    box-shadow: 4px 4px 0 var(--ink); position:relative;
+  }
+  .avatar::after{content:"♡";position:absolute;bottom:6px;right:8px;font-size:14px;color:var(--pink-deep)}
+  .name-block{flex:1;min-width:200px}
+  .pretitle{font-family:"Press Start 2P", monospace;font-size:9px;letter-spacing:1px;color:var(--orange-deep);text-transform:uppercase}
+  h1{font-family:"Fraunces",serif;font-weight:600;font-style:italic;margin:4px 0 2px;font-size:clamp(28px,5vw,44px);line-height:1;letter-spacing:-0.02em}
+  .subtitle{font-size:14px;color:var(--ink-soft);font-style:italic}
+
+  .trainer-meta{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));
+    gap:10px;margin-top:14px;position:relative;z-index:2;
+  }
+  .meta{
+    border:2px solid var(--ink);border-radius:8px;padding:8px 10px;
+    background:var(--cream-2);font-family:"VT323",monospace;font-size:18px;line-height:1.1;
+  }
+  .meta b{display:block;font-family:"Press Start 2P",monospace;font-size:8px;color:var(--ink-soft);letter-spacing:1px;margin-bottom:4px}
+  .meta .v{color:var(--ink);font-size:22px}
+
+  .lv-row{display:flex;align-items:center;gap:14px;margin-top:16px;position:relative;z-index:2;flex-wrap:wrap}
+  .lv-badge{
+    font-family:"Press Start 2P",monospace;font-size:10px;
+    background:var(--ink);color:var(--paper);padding:8px 10px;border-radius:6px;
+    letter-spacing:1.5px;display:flex;align-items:center;gap:8px;
+  }
+  .lv-badge .num{font-size:18px;color:var(--gold)}
+  .xp-outer{
+    flex:1;min-width:200px;height:18px;border:2px solid var(--ink);border-radius:10px;
+    background:#E5D5BD;overflow:hidden;position:relative;
+    box-shadow: inset 2px 2px 0 rgba(59,42,33,0.15);
+  }
+  .xp-inner{
+    height:100%;background:linear-gradient(180deg, #F4C77B 0 40%, var(--gold) 40% 100%);
+    width:0%;transition:width 1s cubic-bezier(.2,.8,.2,1);position:relative;
+    box-shadow: inset 0 -3px 0 rgba(0,0,0,0.12);
+  }
+  .xp-inner::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg, rgba(255,255,255,0.25) 0 4px, transparent 4px 8px)}
+  .xp-label{font-family:"VT323",monospace;font-size:18px;color:var(--ink-soft);min-width:90px;text-align:right}
+
+  .grid{margin-top:26px;display:grid;grid-template-columns:repeat(12,1fr);gap:18px}
+  .card{
+    border:3px solid var(--ink);border-radius:14px;background:var(--paper);
+    padding:16px 16px 14px;box-shadow:5px 5px 0 var(--ink);grid-column:span 6;position:relative;
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .card:hover{transform:translate(-2px,-2px); box-shadow: 7px 7px 0 var(--ink)}
+  @media (max-width:760px){.card{grid-column:span 12}}
+  .radar-card{grid-column:span 12}
+
+  .card-head{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+  .ico{width:34px;height:34px;border:2px solid var(--ink);border-radius:8px;display:grid;place-items:center;font-size:18px;box-shadow:3px 3px 0 var(--ink)}
+  .card-title{font-family:"Press Start 2P",monospace;font-size:11px;letter-spacing:1.5px;text-transform:uppercase}
+  .card-sub{font-style:italic;color:var(--ink-soft);font-size:14px;margin-left:auto}
+  .type-badge{font-family:"Press Start 2P",monospace;font-size:7px;padding:4px 6px;border-radius:4px;color:#fff;border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);letter-spacing:1px}
+
+  .stat-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px dashed rgba(59,42,33,0.18)}
+  .stat-row:first-of-type{border-top:none}
+  .stat-name{flex:1;font-size:15px}
+  .stat-name small{display:block;color:var(--ink-soft);font-size:12px;font-style:italic}
+  .stat-val{font-family:"VT323",monospace;font-size:22px;color:var(--ink-soft);min-width:70px;text-align:right}
+  .stat-val .done{color:var(--sage-deep);font-family:"Press Start 2P",monospace;font-size:9px;letter-spacing:1px}
+
+  .bar{height:12px;border:2px solid var(--ink);border-radius:8px;background:#E8D7BE;overflow:hidden;margin-top:6px;position:relative;box-shadow: inset 2px 2px 0 rgba(59,42,33,0.12)}
+  .bar > i{display:block;height:100%;width:0%;transition:width 1s cubic-bezier(.2,.8,.2,1);background:var(--orange);box-shadow: inset 0 -2px 0 rgba(0,0,0,0.18)}
+  .bar.sage > i{background:var(--sage)}
+  .bar.pink > i{background:var(--pink)}
+  .bar.gold > i{background:var(--gold)}
+  .bar.plum > i{background:var(--plum)}
+
+  .pips{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 4px}
+  .pip{width:14px;height:14px;border:2px solid var(--ink);border-radius:3px;background:#E8D7BE}
+  .pip.on{background:var(--orange);box-shadow:inset -2px -2px 0 rgba(0,0,0,0.15)}
+  .pip.on.sage{background:var(--sage)} .pip.on.pink{background:var(--pink)}
+  .pip.on.gold{background:var(--gold)} .pip.on.plum{background:var(--plum)}
+
+  .radar-wrap{display:grid;grid-template-columns: minmax(260px,360px) 1fr;gap:22px;align-items:center}
+  @media (max-width:760px){.radar-wrap{grid-template-columns:1fr}}
+  .legend{display:grid;gap:10px}
+  .legend-row{display:flex;align-items:center;gap:10px;font-size:14px}
+  .swatch{width:18px;height:18px;border:2px solid var(--ink);border-radius:4px}
+  .legend-row .v{margin-left:auto;font-family:"VT323",monospace;font-size:20px}
+
+  .week-bar{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:6px}
+  .day{
+    border:2px solid var(--ink);border-radius:6px;background:#E8D7BE;
+    padding:6px 0 4px;text-align:center;
+    font-family:"VT323",monospace;font-size:14px;color:var(--ink-soft);
+  }
+  .day b{display:block;font-family:"Press Start 2P",monospace;font-size:7px;letter-spacing:1px;margin-bottom:2px}
+  .day.on{background:var(--pink);color:#fff}
+
+  hr.dash{border:none;border-top:1px dashed rgba(59,42,33,0.25);margin:10px 0 8px}
+
+  .footer{margin-top:30px;text-align:center;font-style:italic;color:var(--ink-soft);font-size:13px}
+  .footer code{font-family:"VT323",monospace;font-size:16px;background:var(--cream-2);padding:2px 6px;border-radius:4px;border:1px dashed var(--ink-soft)}
+  .footer a{color:var(--orange-deep);text-decoration:none;border-bottom:1px dashed var(--orange-deep)}
+
+  .err{padding:20px;border:3px dashed var(--orange-deep);border-radius:12px;background:var(--paper);color:var(--orange-deep);font-family:"VT323",monospace;font-size:18px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <div class="err">loading data.json…</div>
+</div>
+
+<script>
+const DIMS = [
+  {k:"craft",  label:"Craft",  color:"var(--orange)", deep:"var(--orange-deep)", icon:"✿", badge:"making"},
+  {k:"work",   label:"Work",   color:"var(--sage)",   deep:"var(--sage-deep)",   icon:"⚙", badge:"build"},
+  {k:"health", label:"Health", color:"var(--pink)",   deep:"var(--pink-deep)",   icon:"♥", badge:"vital"},
+  {k:"rel",    label:"People", color:"var(--plum)",   deep:"var(--plum)",        icon:"☻", badge:"social"},
+  {k:"play",   label:"Play",   color:"var(--gold)",   deep:"var(--gold)",        icon:"★", badge:"joy"},
+];
+
+function dimScores(d){
+  const c=d.craft;
+  const craft = (Math.min(c.clay.value,c.clay.goal)/c.clay.goal)*0.5
+              + (Math.min(c.print.value,c.print.goal)/c.print.goal)*0.3
+              + (c.case.value?1:0)*0.2;
+  const w=d.work;
+  const work = (Math.min(w.users.value,w.users.goal)/w.users.goal)*0.7
+             + (Math.min(w.ship.value,w.ship.goal)/w.ship.goal)*0.3;
+  const h=d.health;
+  const lost = Math.max(0, h.weight.start - h.weight.value);
+  const range = h.weight.start - h.weight.goal;
+  const weightProg = Math.min(lost/range, 1);
+  const zepWeekly = h.zepDays.reduce((a,b)=>a+b,0) >= 1 ? 1 : 0;
+  const health = weightProg*0.7 + zepWeekly*0.3;
+  const r=d.rel;
+  const rel = Math.min(r.date.value/r.date.goal,1)*0.4
+            + Math.min(r.friend.value/r.friend.goal,1)*0.4
+            + Math.min(r.events.value/r.events.goal,1)*0.2;
+  const p=d.play;
+  const play = (p.hg.value?1:0)*0.5 + Math.min(p.new.value/p.new.goal,1)*0.5;
+  return {craft, work, health, rel, play};
+}
+
+function renderBar(stat, cls=""){
+  const pct = Math.min(100, (stat.value/stat.goal)*100);
+  return `<div class="bar ${cls}"><i style="width:${pct}%"></i></div>`;
+}
+function renderPips(stat, cls=""){
+  const m = stat.goal;
+  return `<div class="pips">${Array.from({length:m},(_,i)=>`<span class="pip ${i<stat.value?"on "+cls:""}"></span>`).join("")}</div>`;
+}
+function valCell(stat){
+  if (stat.goal === 1) return stat.value ? `<span class="done">★ DONE</span>` : `0/1`;
+  if (stat.counter)   return `×${stat.value}`;
+  return `${stat.value}/${stat.goal}`;
+}
+
+function drawRadar(d){
+  const R=130, N=DIMS.length;
+  const ang = i => -Math.PI/2 + i*(2*Math.PI/N);
+  const pt = (i,r) => [Math.cos(ang(i))*r, Math.sin(ang(i))*r];
+  let html="";
+  [0.25,0.5,0.75,1].forEach(t=>{
+    const pts = DIMS.map((_,i)=>pt(i,R*t).join(",")).join(" ");
+    html += `<polygon points="${pts}" fill="none" stroke="rgba(59,42,33,0.18)" stroke-width="1" stroke-dasharray="3 3"/>`;
+  });
+  DIMS.forEach((_,i)=>{ const [x,y]=pt(i,R); html += `<line x1="0" y1="0" x2="${x}" y2="${y}" stroke="rgba(59,42,33,0.25)" stroke-width="1"/>`; });
+  const sc = dimScores(d);
+  const dataPts = DIMS.map((dm,i)=>pt(i, R*Math.max(sc[dm.k],0.04)).join(",")).join(" ");
+  html += `<polygon points="${dataPts}" fill="rgba(212,129,90,0.32)" stroke="var(--orange-deep)" stroke-width="2.5" stroke-linejoin="round"/>`;
+  DIMS.forEach((dm,i)=>{
+    const [x,y]=pt(i, R*Math.max(sc[dm.k],0.04));
+    html += `<circle cx="${x}" cy="${y}" r="4" fill="${dm.color}" stroke="#3B2A21" stroke-width="1.5"/>`;
+    const [lx,ly]=pt(i, R+22);
+    html += `<text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle" font-family="Press Start 2P" font-size="8" fill="#3B2A21">${dm.label.toUpperCase()}</text>`;
+  });
+  return {svg:html, scores:sc};
+}
+
+function render(d){
+  const {svg, scores} = drawRadar(d);
+  const avg = (scores.craft+scores.work+scores.health+scores.rel+scores.play)/5;
+  const xp = Math.round(avg*500);
+  const lv = Math.min(11, 1 + Math.floor(xp/50));
+  const into = xp % 50;
+
+  const c = d.craft, w = d.work, h = d.health, r = d.rel, p = d.play;
+
+  const days = ["M","T","W","T","F","S","S"];
+  const zepWeek = days.map((dy,i)=>`<div class="day ${h.zepDays[i]?"on":""}"><b>${dy}</b>${h.zepDays[i]?"💉":"·"}</div>`).join("");
+  const zepCount = h.zepDays.reduce((a,b)=>a+b,0);
+
+  const weightLost = Math.max(0, h.weight.start - h.weight.value);
+  const weightPct = Math.min(100, (weightLost/(h.weight.start - h.weight.goal))*100);
+
+  document.getElementById("app").innerHTML = `
+  <section class="trainer">
+    <div class="trainer-top">
+      <div class="avatar"></div>
+      <div class="name-block">
+        <div class="pretitle">trainer card · ${d.trainer.alias}</div>
+        <h1>${d.trainer.name}</h1>
+        <div class="subtitle">soft autumn engineer · ${d.trainer.region.toLowerCase()} · class of forever</div>
+      </div>
+    </div>
+    <div class="trainer-meta">
+      <div class="meta"><b>region</b><span class="v">${d.trainer.region}</span></div>
+      <div class="meta"><b>type</b><span class="v">${d.trainer.type}</span></div>
+      <div class="meta"><b>streak</b><span class="v">${d.trainer.streakDays} days</span></div>
+      <div class="meta"><b>last save</b><span class="v">${d.updated}</span></div>
+    </div>
+    <div class="lv-row">
+      <div class="lv-badge">LV <span class="num">${lv}</span></div>
+      <div class="xp-outer"><div class="xp-inner" style="width:${(into/50)*100}%"></div></div>
+      <div class="xp-label">${xp} / 500 xp</div>
+    </div>
+  </section>
+
+  <div class="grid">
+    <section class="card radar-card">
+      <div class="card-head">
+        <div class="ico" style="background:var(--cream-2)">✦</div>
+        <div class="card-title">Stat Hexagon</div>
+        <div class="card-sub">five dimensions, one diandian</div>
+      </div>
+      <div class="radar-wrap">
+        <svg viewBox="-160 -160 320 320" width="100%" style="max-width:360px;display:block;margin:0 auto">${svg}</svg>
+        <div class="legend">
+          ${DIMS.map(dm=>`<div class="legend-row"><span class="swatch" style="background:${dm.color}"></span><span>${dm.label}</span><span class="v">${Math.round(scores[dm.k]*100)}</span></div>`).join("")}
+        </div>
+      </div>
+    </section>
+
+    <!-- CRAFT -->
+    <section class="card">
+      <div class="card-head">
+        <div class="ico" style="background:var(--orange);color:#fff">✿</div>
+        <div class="card-title">Craft</div>
+        <span class="type-badge" style="background:var(--orange-deep)">making</span>
+        <div class="card-sub">hands in the clay</div>
+      </div>
+      <div class="stat-row"><div class="stat-name">${c.clay.label}<small>${c.clay.sub}</small></div><div class="stat-val">${valCell(c.clay)}</div></div>
+      ${renderBar(c.clay)}
+      <hr class="dash"/>
+      <div class="stat-row"><div class="stat-name">${c.print.label}<small>${c.print.sub}</small></div><div class="stat-val">${valCell(c.print)}</div></div>
+      ${renderPips(c.print)}
+      <hr class="dash"/>
+      <div class="stat-row"><div class="stat-name">${c.case.label}<small>${c.case.sub}</small></div><div class="stat-val">${valCell(c.case)}</div></div>
+    </section>
+
+    <!-- WORK -->
+    <section class="card">
+      <div class="card-head">
+        <div class="ico" style="background:var(--sage);color:#fff">⚙</div>
+        <div class="card-title">Work / Career</div>
+        <span class="type-badge" style="background:var(--sage-deep)">build</span>
+        <div class="card-sub">vizcom + side quests</div>
+      </div>
+      <div class="stat-row"><div class="stat-name">${w.users.label}<small>${w.users.sub}</small></div><div class="stat-val">${valCell(w.users)}</div></div>
+      ${renderBar(w.users,"sage")}
+      <hr class="dash"/>
+      <div class="stat-row"><div class="stat-name">${w.ship.label}<small>${w.ship.sub}</small></div><div class="stat-val">${valCell(w.ship)}</div></div>
+      ${renderPips(w.ship,"sage")}
+    </section>
+
+    <!-- HEALTH -->
+    <section class="card">
+      <div class="card-head">
+        <div class="ico" style="background:var(--pink);color:#fff">♥</div>
+        <div class="card-title">Health</div>
+        <span class="type-badge" style="background:var(--pink-deep)">vital</span>
+        <div class="card-sub">soft body, strong week</div>
+      </div>
+      <div class="stat-row"><div class="stat-name">${h.weight.label}<small>start ${h.weight.start} → goal ${h.weight.goal} ${h.weight.unit}</small></div><div class="stat-val">${h.weight.value} ${h.weight.unit}</div></div>
+      <div class="bar pink"><i style="width:${weightPct}%"></i></div>
+      <hr class="dash"/>
+      <div class="stat-row"><div class="stat-name">Zepbound this week<small>fri injection day</small></div><div class="stat-val">${zepCount}/1</div></div>
+      <div class="week-bar">${zepWeek}</div>
+      <div class="stat-row" style="margin-top:8px"><div class="stat-name">Total injections logged<small>all-time</small></div><div class="stat-val">×${h.zepTotal}</div></div>
+    </section>
+
+    <!-- REL -->
+    <section class="card">
+      <div class="card-head">
+        <div class="ico" style="background:var(--plum);color:#fff">☻</div>
+        <div class="card-title">Relationships</div>
+        <span class="type-badge" style="background:var(--plum)">social</span>
+        <div class="card-sub">people-shaped xp</div>
+      </div>
+      <div class="stat-row"><div class="stat-name">${r.date.label}<small>${r.date.sub} · goal ${r.date.goal}</small></div><div class="stat-val">${valCell(r.date)}</div></div>
+      ${renderPips(r.date,"plum")}
+      <hr class="dash"/>
+      <div class="stat-row"><div class="stat-name">${r.friend.label}<small>${r.friend.sub} · goal ${r.friend.goal}</small></div><div class="stat-val">${valCell(r.friend)}</div></div>
+      ${renderPips(r.friend,"plum")}
+      <hr class="dash"/>
+      <div class="stat-row"><div class="stat-name">${r.events.label}<small>${r.events.sub}</small></div><div class="stat-val">${valCell(r.events)}</div></div>
+      ${renderPips(r.events,"plum")}
+    </section>
+
+    <!-- PLAY -->
+    <section class="card">
+      <div class="card-head">
+        <div class="ico" style="background:var(--gold);color:#fff">★</div>
+        <div class="card-title">Play</div>
+        <span class="type-badge" style="background:var(--gold);color:var(--ink)">joy</span>
+        <div class="card-sub">no productivity allowed</div>
+      </div>
+      <div class="stat-row"><div class="stat-name">${p.hg.label}<small>${p.hg.sub}</small></div><div class="stat-val">${valCell(p.hg)}</div></div>
+      <hr class="dash"/>
+      <div class="stat-row"><div class="stat-name">${p.new.label}<small>${p.new.sub}</small></div><div class="stat-val">${valCell(p.new)}</div></div>
+      ${renderPips(p.new,"gold")}
+    </section>
+  </div>
+
+  <p class="footer">
+    powered by <code>data.json</code> · birby commits the gains · <a href="https://github.com/amywork777/life-stats" target="_blank">repo</a>
+  </p>
+  `;
+}
+
+fetch("data.json?v=" + Date.now())
+  .then(r => r.json())
+  .then(render)
+  .catch(e => {
+    document.getElementById("app").innerHTML = `<div class="err">failed to load data.json: ${e.message}</div>`;
+  });
+</script>
+</body>
+</html>
